@@ -470,6 +470,8 @@ Find out why a website is being outranked. Checks 5 to 10 keywords, finds the th
 
 Every row is a difference between sites, not proof of why Google ranks one higher.
 
+Setup, a worked run, costs and troubleshooting: [TEARDOWN.md](TEARDOWN.md).
+
 ---
 
 ### `/seo drift baseline|compare|history <url>`

@@ -537,3 +537,94 @@ def test_format_values():
 
 def test_template_is_found_in_both_install_layouts(tmp_path, monkeypatch):
     assert Path(report.find_template()).name == "teardown_report.html"
+
+
+# ---------------------------------------------------------------- real HTTP, no fakes
+
+
+@pytest.fixture
+def local_site(monkeypatch):
+    """A real local HTTP server. Production code refuses loopback (public_only=True), so the
+    fixture lifts only that one restriction and keeps the real stream, gzip, size cap, robots,
+    llms.txt and sitemap code paths under test."""
+    import gzip
+    import http.server
+    import threading
+
+    page = (b"<html><head><title>Mortgage Lender South Carolina | Acme</title>"
+            b'<meta name="description" content="Acme lends in South Carolina."/>'
+            b'<script type="application/ld+json">{"@type":"FAQPage"}</script></head>'
+            b'<body><h1>Mortgage lender South Carolina</h1><a href="/loans">Loans</a></body></html>')
+
+    class H(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def reply(self, body, ctype, enc=None, code=200):
+            self.send_response(code)
+            self.send_header("Content-Type", ctype)
+            if enc:
+                self.send_header("Content-Encoding", enc)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            port, p = self.server.server_port, self.path
+            if p == "/robots.txt":
+                self.reply(f"User-agent: GPTBot\nDisallow: /\nUser-agent: *\nAllow: /\n"
+                           f"Sitemap: http://127.0.0.1:{port}/sitemap_index.xml\n".encode(), "text/plain")
+            elif p == "/sitemap_index.xml":
+                self.reply((f'<?xml version="1.0"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                            f"<sitemap><loc>http://127.0.0.1:{port}/sm1.xml</loc></sitemap></sitemapindex>").encode(),
+                           "application/xml")
+            elif p == "/sm1.xml":
+                urls = "".join(f"<url><loc>http://127.0.0.1:{port}{x}</loc></url>" for x in
+                               ("/loans/mortgage-lender-south-carolina", "/blog/a", "/blog/b", "/about", "/loans"))
+                self.reply(('<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                            f"{urls}</urlset>").encode(), "application/xml")
+            elif p == "/llms.txt":
+                self.reply(b"# Acme\n> Lender\n- [Loans](/loans)\n", "text/plain")
+            elif p in ("/", "/loans"):
+                self.reply(gzip.compress(page), "text/html; charset=utf-8", enc="gzip")
+            elif p == "/huge":
+                self.reply(b"x" * 3_000_000, "text/html")
+            else:
+                self.reply(b"nope", "text/plain", code=404)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    port = srv.server_port
+    monkeypatch.setenv("CLAUDE_SEO_LOCAL_TARGETS", f"127.0.0.1:{port}")
+    real = common.safe_requests_get
+    monkeypatch.setattr(common, "safe_requests_get", lambda url, **kw: real(url, **{**kw, "public_only": False}))
+    yield f"http://127.0.0.1:{port}"
+    srv.shutdown()
+    srv.server_close()
+
+
+def test_production_fetch_refuses_loopback_addresses(local_site, monkeypatch):
+    monkeypatch.undo()  # the fixture's public_only override is gone: this is the production path
+    rec_ = common.safe_get(local_site + "/")
+    assert rec_["status"] is None and "blocked by url_safety" in rec_["error"]
+
+
+def test_real_fetch_decodes_gzip_and_caps_the_body(local_site):
+    r = common.safe_get(local_site + "/loans")
+    assert r["status"] == 200 and "Mortgage Lender" in r["text"] and r["error"] is None
+    big = common.safe_get(local_site + "/huge", max_bytes=100_000)
+    assert big["truncated"] is True and len(big["text"]) <= 100_000
+    assert common.safe_get(local_site + "/missing")["status"] == 404
+
+
+def test_real_checks_against_a_live_server(local_site):
+    o = checks.onpage(local_site + "/loans", ["mortgage", "lender"])
+    assert o["title_has_terms"] == 2 and o["has_faq_schema"] is True
+    rb = checks.robots(local_site)
+    assert rb["reachable"] is True and rb["bots"]["GPTBot"] == "blocked (own rule)"
+    assert rb["bots"]["ClaudeBot"] == "allowed (via *)"
+    assert checks.llms_txt(local_site)["found"] is True
+    s = checks.structure(local_site, local_site + "/loans", ["mortgage", "lender"])
+    # shape produced by the real sitemap_discovery, not a fake
+    assert s["sitemap_urls"] == 5 and s["sitemap_found"] is True and s["topical_urls"] == 1
+    assert s["page_linked_from_home"] is True
