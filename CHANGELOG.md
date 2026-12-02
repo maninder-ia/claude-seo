@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `/seo teardown <domain>` (`seo-teardown`): finds why a site is outranked. Ported in full from
+  [REA SEO](https://github.com/NicoSKOOL/rea-seo) by Nico Gorrono / AI Ranking (MIT). It checks 5 to
+  10 keywords, picks the three businesses that beat the site most often, labels the live results
+  page by page type, compares Google Business Profiles and the map pack, runs about 35 checks in
+  seven areas on all four sites, and writes `report.html`, `artifact.html`, `ACTION_PLAN.md`, CSV
+  files and a `baseline.json`. It runs on the DataForSEO MCP connector and goes through
+  `dataforseo_costs.py` and the existing budget hook.
+- Eight bundled scripts (`teardown_start.py`, `teardown_kwlist.py`, `teardown_rivals.py`,
+  `teardown_prepare.py`, `teardown_checks.py`, `teardown_report.py`, `teardown_export.py`,
+  `teardown_open.py`) plus the import-only `teardown_common.py`. All are listed in the launcher
+  allow-list and print JSON.
+
+### Changed (relative to REA SEO)
+
+- Every fetch of a rival or SERP URL goes through `url_safety` (public addresses only, DNS
+  pinned, redirects validated, bodies size-capped) instead of plain `requests`.
+- AI crawler access is evaluated with the RFC 9309 matcher from `agentic_check.py`, and sitemaps
+  are read by `sitemap_discovery.py` (DOCTYPE rejected). An unreachable `robots.txt` is reported
+  as not measured, not as every crawler blocked.
+- The report template no longer loads Google Fonts: it uses system fonts and makes no third-party
+  request. Placeholders are filled in one pass, and CSV exports neutralise spreadsheet formulas.
+- Runs are saved as `{domain}-teardown/` beside `{domain}-audit/`.
+
 ### Documentation
 
 - `CLAUDE.md` describes a single public repository; the private mirror

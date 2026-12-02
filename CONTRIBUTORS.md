@@ -29,6 +29,14 @@ into v1.9.0 with the contributors' permission.
 
 Attribution header on every bundled prompt file (automated by `scripts/sync_flow.py`).
 
+## Ported Skills
+
+| Source | Author | License | Integrated As |
+|--------|--------|---------|--------------|
+| **[REA SEO](https://github.com/NicoSKOOL/rea-seo)** | Nico Gorrono / AI Ranking | MIT | `seo-teardown` skill and `scripts/teardown_*.py` (SSRF-safe fetching, JSON output, DataForSEO cost guardrails, self-contained report) |
+
+REA SEO is itself inspired by [REA](https://github.com/morluto/rea) and is not affiliated with it. The upstream copyright notice is kept in `skills/seo-teardown/LICENSE.txt`.
+
 ## Community Pull Requests
 
 ### v2.6.3

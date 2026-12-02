@@ -6,7 +6,7 @@ Claude SEO follows Anthropic's official Claude Code skill specification with a m
 
 ## Directory Structure
 
-The plugin ships 29 sub-skills (22 core + 1 orchestrator + 1 framework integration + 5 extension mirrors) and 20 sub-agents (16 core + 1 framework integration + 3 extension mirrors).
+The plugin ships 30 sub-skills (23 core + 1 orchestrator + 1 framework integration + 5 extension mirrors) and 20 sub-agents (16 core + 1 framework integration + 3 extension mirrors).
 
 ```
 ~/.claude/plugins/.../claude-seo/
@@ -30,6 +30,7 @@ The plugin ships 29 sub-skills (22 core + 1 orchestrator + 1 framework integrati
 │   ├── seo-backlinks/          # Backlink profile analysis
 │   ├── seo-cluster/            # Semantic topic clustering (SERP-based)
 │   ├── seo-sxo/                # Search Experience Optimization
+│   ├── seo-teardown/           # Rival teardown: why a site is outranked (DataForSEO MCP)
 │   ├── seo-drift/              # SEO drift monitoring (baselines)
 │   ├── seo-ecommerce/          # E-commerce SEO (product schema, marketplaces)
 │   ├── seo-hreflang/           # International SEO and hreflang

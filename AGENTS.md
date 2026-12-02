@@ -54,9 +54,9 @@ in case a recipe needs a specific call.
 
 ## Overview
 
-Claude SEO is a Tier 4 SEO analysis skill with 29 sub-skills (22 core + 1 orchestrator +
+Claude SEO is a Tier 4 SEO analysis skill with 30 sub-skills (23 core + 1 orchestrator +
 1 framework integration + 5 extension mirrors), 20 sub-agents (16 core + 1 framework
-integration + 3 extension mirrors), and 70 Python execution scripts.
+integration + 3 extension mirrors), and 79 Python execution scripts.
 
 ## Quick Reference
 
@@ -75,6 +75,7 @@ integration + 3 extension mirrors), and 70 Python execution scripts.
 | `/seo plan <type>` | Strategic SEO planning |
 | `/seo cluster <keyword>` | SERP-based semantic clustering and content architecture |
 | `/seo sxo <url>` | Search Experience Optimization: page-type analysis, personas |
+| `/seo teardown <domain> [keyword ...]` | Why a site is outranked: top-3 rival teardown (DataForSEO MCP) |
 | `/seo drift baseline <url>` | Capture SEO baseline for change monitoring |
 | `/seo drift compare <url>` | Compare current state to stored baseline |
 | `/seo drift history <url>` | Show drift history over time |
@@ -142,12 +143,13 @@ bash install.sh
 ## Architecture
 
 ```
-skills/                    # 29 sub-skills (auto-discovered)
+skills/                    # 30 sub-skills (auto-discovered)
   seo/SKILL.md            # Main orchestrator + routing
   seo-cluster/            # Semantic clustering (v1.9.0)
   seo-sxo/                # Search Experience Optimization (v1.9.0)
   seo-drift/              # SEO drift monitoring (v1.9.0)
   seo-ecommerce/          # E-commerce SEO (v1.9.0)
+  seo-teardown/           # Rival teardown: why a site is outranked (REA SEO port)
   seo-audit/              # Full site audit
   seo-page/               # Single-page analysis
   seo-technical/          # Technical SEO
@@ -173,7 +175,7 @@ skills/                    # 29 sub-skills (auto-discovered)
   seo-shopify/            # Shopify Crawler Access signed crawl (extension)
   seo-posthog/            # PostHog analytics via MCP (extension)
 agents/                    # 20 subagents
-scripts/                   # 70 Python scripts, including the managed runtime
+scripts/                   # 79 Python scripts, including the managed runtime
 schema/                    # JSON-LD templates
 extensions/                # 11 extensions. 5 MCP: DataForSEO, Firecrawl, Banana, Ahrefs, PostHog. 6 non-MCP: SE Ranking, Profound, Bing Webmaster, Matomo, Unlighthouse, Shopify
 ```

@@ -4,7 +4,7 @@
 
 This repository contains **Claude SEO**, a Tier 4 Claude Code skill for comprehensive
 SEO analysis across all industries. It follows the Agent Skills open standard and the
-3-layer architecture (directive, orchestration, execution). 29 sub-skills (22 core +
+3-layer architecture (directive, orchestration, execution). 30 sub-skills (23 core +
 1 orchestrator + 1 framework integration + 5 extension mirrors), 20 sub-agents (16 core +
 1 framework integration + 3 extension mirrors), and an extensible reference
 system cover technical SEO, content quality,
@@ -24,7 +24,7 @@ claude-seo/
   .claude-plugin/
     plugin.json                    # Plugin manifest (v2.7.1)
     marketplace.json               # Marketplace catalog for distribution
-  skills/                            # 29 sub-skills (auto-discovered)
+  skills/                            # 30 sub-skills (auto-discovered)
     seo/                           # Main orchestrator skill
       SKILL.md                     # Entry point, routing table, core rules
       references/                  # On-demand knowledge files (17 files)
@@ -44,6 +44,10 @@ claude-seo/
     seo-maps/SKILL.md            # Maps intelligence (geo-grid, GBP audit, reviews, competitors)
     seo-plan/SKILL.md            # Strategic SEO planning
     seo-flow/SKILL.md            # FLOW framework integration
+    seo-teardown/                # Rival teardown: why a site is outranked (ported from REA SEO)
+      SKILL.md
+      references/                # Plan/SERP schemas, scoring checks, DataForSEO data quirks
+      templates/                 # teardown_report.html (self-contained, no CDN)
     seo-programmatic/SKILL.md    # Programmatic SEO at scale
     seo-competitor-pages/SKILL.md # Competitor comparison pages
     seo-hreflang/SKILL.md       # International SEO / hreflang
@@ -94,7 +98,7 @@ claude-seo/
     seo-flow.md                  # FLOW framework integration
   hooks/                           # Quality gate hooks
     hooks.json                   # PreToolUse guard (pretool-guard.py) and PostToolUse schema validation (validate-schema.py)
-  scripts/                         # 70 Python execution scripts
+  scripts/                         # 79 Python execution scripts
     google_auth.py               # Credential management (OAuth, SA, API key, 4-tier detection)
     google_properties.py         # Picks the GSC/GA4 property for the audited domain, fails closed on a mismatch
     profile_paths.py             # Credential directory (CLAUDE_SEO_PROFILE_DIR, default ~/.config/claude-seo)
@@ -131,6 +135,15 @@ claude-seo/
     dataforseo_costs.py          # DataForSEO cost estimation and budget tracking
     dataforseo_merchant.py       # Google Shopping / Amazon data fetching
     dataforseo_normalize.py      # DataForSEO response normalization utility
+    teardown_common.py           # Shared helpers for seo-teardown (SSRF-safe bounded fetch, page types, JSON I/O); import-only
+    teardown_start.py            # seo-teardown: create the run folder and keyword set
+    teardown_kwlist.py           # seo-teardown: list commercial keywords from a saved ranked-keywords MCP result
+    teardown_rivals.py           # seo-teardown: leaderboard of who outranks the site, picks the top 3 rivals
+    teardown_prepare.py          # seo-teardown: resolve SERP URLs, guess page types, list the DataForSEO MCP calls
+    teardown_checks.py           # seo-teardown: free live checks (on-page, AI crawlers, llms.txt, sitemap) on site and rivals
+    teardown_report.py           # seo-teardown: score about 35 checks, render report.html and artifact.html
+    teardown_export.py           # seo-teardown: ACTION_PLAN.md, CSV files, baseline.json and zip package
+    teardown_open.py             # seo-teardown: open the finished report in a browser
     sync_flow.py                 # FLOW prompt library sync (GitHub API, CC BY 4.0 headers, --dry-run, --ref)
     url_safety.py                # Canonical URL/SSRF safety module (validate, DNS-pin, safe fetch)
     browser_proxy.py             # Local egress guard for the headless browser: validates and pins every Chromium connection
@@ -208,6 +221,7 @@ claude-seo/
 | `/seo programmatic [url\|plan]` | Programmatic SEO analysis |
 | `/seo competitor-pages [url\|generate]` | Competitor comparison pages |
 | `/seo flow [stage] [url\|topic]` | FLOW framework prompts |
+| `/seo teardown <domain> [keyword ...]` | Why a site is outranked: top-3 rival teardown (DataForSEO MCP) |
 | `/seo google [command] [url]` | Google SEO APIs (GSC, PSI, CrUX, GA4) |
 | `/seo dataforseo [command]` | Live SEO data (extension) |
 | `/seo image-gen [use-case] <desc>` | AI image generation (extension) |

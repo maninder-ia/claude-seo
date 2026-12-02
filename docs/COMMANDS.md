@@ -451,6 +451,27 @@ Search Experience Optimization: SERP backwards analysis, page-type mismatch dete
 
 ---
 
+### `/seo teardown <domain> [keyword ...]`
+
+Find out why a website is being outranked. Checks 5 to 10 keywords, finds the three businesses that beat the site most often, compares all four side by side, and writes a plan. Ported from [REA SEO](https://github.com/NicoSKOOL/rea-seo) by Nico Gorrono / AI Ranking (MIT). Needs the DataForSEO MCP extension; a run makes about 25 to 40 MCP calls (roughly $1 to $2) and passes the DataForSEO cost guardrails.
+
+**Examples:**
+```
+/seo teardown mysite.com
+/seo teardown mysite.com "home appraiser virginia beach" "appraisal company norfolk"
+```
+
+**What it produces** (in `{domain}-teardown/`):
+- Rival leaderboard: which businesses rank ahead of the site, on how many keywords
+- The live results page labelled by page type (homepage, location page, directory, list article, ...)
+- Google Business Profile and map pack comparison
+- About 35 checks across Google Business Profile, authority, on-page, content, structure, AI visibility (AI crawlers, llms.txt, AI answers, ChatGPT) and speed, sorted into gaps all rivals share, gaps most share, and things the site already leads on
+- A designed `report.html` (also `artifact.html` for an Artifact tool), an `ACTION_PLAN.md` checklist, CSV data files and a `baseline.json` for a 30-day re-check
+
+Every row is a difference between sites, not proof of why Google ranks one higher.
+
+---
+
 ### `/seo drift baseline|compare|history <url>`
 
 SEO drift monitoring. Captures baselines of SEO-critical page elements and compares against stored snapshots to detect regressions.
@@ -810,6 +831,7 @@ Uncapped, sitemap-complete crawl of a Shopify store you administer, signed with 
 | `/seo backlinks <url>` | Backlink profile analysis |
 | `/seo cluster <seed>` | SERP-based semantic clustering |
 | `/seo sxo <url>` | Search Experience Optimization |
+| `/seo teardown <domain> [keyword ...]` | Why a site is outranked: top-3 rival teardown (DataForSEO MCP) |
 | `/seo drift baseline\|compare\|history <url>` | SEO drift monitoring |
 | `/seo ecommerce <url>` | E-commerce SEO |
 | `/seo hreflang [url]` | Hreflang and international SEO |
